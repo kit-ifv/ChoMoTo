@@ -1,0 +1,261 @@
+{#
+  Unified warm-start template for MNL / NL / CNL Apollo models.
+  Selected via `model_type` = "MNL" | "NL" | "CNL".
+
+  Shared variables:
+    model_name, model_description, person_id_column, output_directory,
+    survey_data_path, separator, choice_column, alt_var_name (default "V"),
+    alternatives: list of {alias, value, avail, formula}
+      - value: alternative's numeric code (matches choice column values, unquoted)
+      - avail: R expression/column for availability (e.g. "av_car" or "1")
+      - formula: RHS of the utility expression for this alternative
+    beta_parameters: list of parameter names (non-ASC utility params)
+    initial_values: dict of param_name -> warm-start value
+    reference_alternative, categorical_references
+    calculate_hessian, comparison_model, comparison_file
+
+  NL-only variables:
+    root_children: list of strings - direct children of root (alt aliases or nest names)
+    nests: list of {name, lambda_param, fixed, children}
+      - children: list of strings (alt aliases or, for multi-level nesting, other nest names)
+
+  CNL-only variables:
+    nests: list of {name, lambda_param, fixed, matrix_row}
+      - matrix_row: list of R expressions, one per entry in `alternatives`, in the same
+        order, giving that nest's allocation value for each alternative (parameter name
+        or "0"/"1" literal). Becomes one row of cnlStructure; rows are flattened row-major
+        by the template itself (byrow = TRUE), so you don't need to flatten in Python.
+    alpha_parameters: list of allocation parameter names to declare in apollo_beta
+#}
+# ################################################################# #
+#### LOAD LIBRARY AND DEFINE CORE SETTINGS                       ####
+# ################################################################# #
+
+### Clear memory
+rm(list = ls())
+
+### Load Apollo library
+if (!requireNamespace("apollo", quietly = TRUE)) {
+  install.packages("apollo", repos = "https://cloud.r-project.org")
+}
+library(apollo)
+{% if survey_data_path.endswith((".xlsx", ".xls")) %}
+### Load Excel library
+if (!requireNamespace("readxl", quietly = TRUE)) {
+  install.packages("readxl", repos = "https://cloud.r-project.org")
+}
+library(readxl)
+{% endif %}
+### Initialise code
+apollo_initialise()
+
+### Set core controls
+apollo_control = list(
+  modelName       = "{{ model_name }}",
+  modelDescr      = "{{ model_description }}",
+  indivID         = "{{ person_id_column }}",
+  outputDirectory = "{{ output_directory }}"
+)
+
+# ################################################################# #
+#### LOAD DATA AND APPLY ANY TRANSFORMATIONS                     ####
+# ################################################################# #
+
+### Loading data from package
+{%- if survey_data_path.endswith(".csv") %}
+database = read.csv("{{ survey_data_path }}", header=TRUE{% if separator %}, sep="{{ separator }}"{% endif %})
+{%- else %}
+database = read_excel("{{ survey_data_path }}")
+{%- endif %}
+
+
+# ################################################################# #
+#### DEFINE MODEL PARAMETERS                                     ####
+# ################################################################# #
+
+### Vector of parameters, including any that are kept fixed in estimation
+# WARM START LOGIC: If initial_values dict is provided, use those values. Otherwise default to
+# 0 (betas/ASCs), 1 (nest scale parameters), or 0.5 (CNL allocation parameters).
+apollo_beta=c(
+{%- for alt in alternatives %}
+    asc_{{ alt.alias }} = {% if initial_values and 'asc_' ~ alt.alias in initial_values %}{{ initial_values['asc_' ~ alt.alias] }}{% else %}0{% endif %}{% if not loop.last or beta_parameters or (model_type != "MNL" and nests) or (model_type == "CNL" and alpha_parameters) %},{% endif %}
+{%- endfor %}
+{%- for parameter in beta_parameters %}
+    {{ parameter }} = {% if initial_values and parameter in initial_values %}{{ initial_values[parameter] }}{% else %}0{% endif %}{% if not loop.last or (model_type != "MNL" and nests) or (model_type == "CNL" and alpha_parameters) %},{% endif %}
+{%- endfor %}
+{%- if model_type != "MNL" %}
+{%- for nest in nests %}
+    {{ nest.lambda_param }} = {% if initial_values and nest.lambda_param in initial_values %}{{ initial_values[nest.lambda_param] }}{% else %}1{% endif %}{% if not loop.last or (model_type == "CNL" and alpha_parameters) %},{% endif %}
+{%- endfor %}
+{%- endif %}
+{%- if model_type == "CNL" %}
+{%- for parameter in alpha_parameters %}
+    {{ parameter }} = {% if initial_values and parameter in initial_values %}{{ initial_values[parameter] }}{% else %}0.5{% endif %}{% if not loop.last %},{% endif %}
+{%- endfor %}
+{%- endif %}
+)
+
+### Vector with names (in quotes) of parameters to be kept fixed at their starting value in apollo_beta
+{%- set fixed_nest_names = (nests | selectattr('fixed') | map(attribute='lambda_param') | list) if model_type != "MNL" else [] %}
+{%- set fixed_names = ["asc_" ~ reference_alternative] + (categorical_references | list) + fixed_nest_names %}
+apollo_fixed = c({% for name in fixed_names %}"{{ name }}"{% if not loop.last %}, {% endif %}{% endfor %})
+
+# ################################################################# #
+#### GROUP AND VALIDATE INPUTS                                   ####
+# ################################################################# #
+
+apollo_inputs = apollo_validateInputs()
+
+# ################################################################# #
+#### DEFINE MODEL AND LIKELIHOOD FUNCTION                        ####
+# ################################################################# #
+
+apollo_probabilities=function(apollo_beta, apollo_inputs, functionality="estimate"){
+
+  ### Attach inputs and detach after function exit
+  apollo_attach(apollo_beta, apollo_inputs)
+  on.exit(apollo_detach(apollo_beta, apollo_inputs))
+
+  ### Create list of probabilities P
+  P = list()
+
+  ### List of utilities: these must use the same names as in the settings below, order is irrelevant
+  {{ alt_var_name }} = list()
+
+  {% for alt in alternatives -%}
+    {{ alt_var_name }}[["{{ alt.alias }}"]] = {{ alt.formula }}
+  {% endfor %}
+{% if model_type == "MNL" %}
+  ### Define settings for MNL model component
+  mnl_settings = list(
+    alternatives  = c({% for alt in alternatives %}{{ alt.alias }}={{ alt.value }}{% if not loop.last %}, {% endif %}{% endfor %}),
+    avail         = list({% for alt in alternatives %}{{ alt.alias }}={% if alt.avail and alt.avail != "None" and alt.avail != "null" %}{{ alt.avail }}{% else %}1{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}),
+    choiceVar     = {{ choice_column }},
+    utilities     = {{ alt_var_name }}
+  )
+
+  ### Compute probabilities using MNL model
+  P[["model"]] = apollo_mnl(mnl_settings, functionality)
+{% elif model_type == "NL" %}
+  nlNests = list(
+    root = 1{% for nest in nests %},
+    {{ nest.name }} = {{ nest.lambda_param }}{% endfor %}
+  )
+
+  nlStructure = list(
+    root = c({% for child in root_children %}"{{ child }}"{% if not loop.last %}, {% endif %}{% endfor %}){% for nest in nests %},
+    {{ nest.name }} = c({% for child in nest.children %}"{{ child }}"{% if not loop.last %}, {% endif %}{% endfor %}){% endfor %}
+  )
+
+  ### Define settings for NL model component
+  nl_settings = list(
+    alternatives  = c({% for alt in alternatives %}{{ alt.alias }}={{ alt.value }}{% if not loop.last %}, {% endif %}{% endfor %}),
+    avail         = list({% for alt in alternatives %}{{ alt.alias }}={% if alt.avail and alt.avail != "None" and alt.avail != "null" %}{{ alt.avail }}{% else %}1{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}),
+    choiceVar     = {{ choice_column }},
+    utilities     = {{ alt_var_name }},
+    nlNests       = nlNests,
+    nlStructure   = nlStructure
+  )
+
+  ### Compute probabilities using NL model
+  P[["model"]] = apollo_nl(nl_settings, functionality)
+{% elif model_type == "CNL" %}
+  cnlNests = list(
+  {%- for nest in nests %}
+    {{ nest.name }} = {{ nest.lambda_param }}{% if not loop.last %},{% endif %}
+  {%- endfor %}
+  )
+
+  ### Allocation parameters (generated so that each alternative's shares sum to 1 across
+  ### the nests it belongs to - see RScriptBuilder._build_cnl_context).
+  {%- set matrix_values = nests | map(attribute='matrix_row') | list | sum(start=[]) %}
+  cnlStructure = matrix(
+    c({% for value in matrix_values %}{{ value }}{% if not loop.last %}, {% endif %}{% endfor %}),
+    nrow = {{ nests|length }}, byrow = TRUE,
+    dimnames = list(c({% for nest in nests %}"{{ nest.name }}"{% if not loop.last %}, {% endif %}{% endfor %}), c({% for alt in alternatives %}"{{ alt.alias }}"{% if not loop.last %}, {% endif %}{% endfor %}))
+  )
+
+  ### Define settings for CNL model component
+  cnl_settings = list(
+    alternatives  = c({% for alt in alternatives %}{{ alt.alias }}={{ alt.value }}{% if not loop.last %}, {% endif %}{% endfor %}),
+    avail         = list({% for alt in alternatives %}{{ alt.alias }}={% if alt.avail and alt.avail != "None" and alt.avail != "null" %}{{ alt.avail }}{% else %}1{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}),
+    choiceVar     = {{ choice_column }},
+    utilities     = {{ alt_var_name }},
+    cnlNests      = cnlNests,
+    cnlStructure  = cnlStructure
+  )
+
+  ### Compute probabilities using CNL model
+  P[["model"]] = apollo_cnl(cnl_settings, functionality)
+{% endif %}
+  ### Take product across observation for same individual
+  P = apollo_panelProd(P, apollo_inputs, functionality)
+
+  ### Prepare and return outputs of function
+  P = apollo_prepareProb(P, apollo_inputs, functionality)
+  return(P)
+}
+
+# ################################################################# #
+#### MODEL ESTIMATION                                            ####
+# ################################################################# #
+
+# DYNAMIC HESSIAN LOGIC: If calculate_hessian is True, pass "bgw" (or "classical"). If False, pass "none"
+model = apollo_estimate(
+  apollo_beta,
+  apollo_fixed,
+  apollo_probabilities,
+  apollo_inputs,
+  estimate_settings = list(
+    hessianRoutine = "{% if calculate_hessian %}analytic{% else %}none{% endif %}"
+  )
+)
+
+# ################################################################# #
+#### MODEL OUTPUTS                                               ####
+# ################################################################# #
+
+# ----------------------------------------------------------------- #
+#---- FORMATTED OUTPUT (TO SCREEN)                               ----
+# ----------------------------------------------------------------- #
+
+apollo_modelOutput(model, modelOutput_settings = list(printPVal=T))
+
+# ----------------------------------------------------------------- #
+#---- FORMATTED OUTPUT (TO FILE, using model name)               ----
+# ----------------------------------------------------------------- #
+
+apollo_saveOutput(
+  model,
+  saveOutput_settings = list(
+    printPVal      = TRUE,
+    printCovar     = {% if calculate_hessian %}TRUE{% else %}FALSE{% endif %},
+    printCorr      = {% if calculate_hessian %}TRUE{% else %}FALSE{% endif %},
+    printClassical = TRUE,
+    printBHHH      = FALSE
+  )
+)
+
+{% if comparison_model %}
+# ----------------------------------------------------------------- #
+#---- LR TEST AGAINST COMPARISON MODEL                           ----
+# ----------------------------------------------------------------- #
+
+f <- file.path(model$bgw_settings$outputDirectory, paste(model$bgw_settings$modelName, "_output.txt", sep=""))
+print(paste("Write to:", f))
+setwd("{{ comparison_model }}")
+
+capture.output({
+  tryCatch(
+    {
+      cat("\nLR_TEST:\n")
+      apollo_lrTest("{{ comparison_file }}", model)
+    },
+    error = function(e) {
+      cat(e$message, "\n")
+    }
+  )},
+  file = f,
+  append=TRUE
+)
+{% endif %}

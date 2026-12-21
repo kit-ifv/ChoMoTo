@@ -1,0 +1,16 @@
+.marquee-box {
+    position: fixed;
+    z-index: 2000;
+    pointer-events: none;
+    border: 1px solid #1976d2;
+    background: rgba(25, 118, 210, 0.15);
+}
+
+.marquee-hit {
+    background-color: rgba(25, 118, 210, 0.22) !important;
+}
+
+.marquee-dragging,
+.marquee-dragging * {
+    user-select: none !important;
+}

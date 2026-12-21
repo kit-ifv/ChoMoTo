@@ -1,0 +1,170 @@
+Model run by janne using Apollo 0.3.6 on R 4.5.2 for Windows.
+Please acknowledge the use of Apollo by citing Hess & Palma (2019)
+  DOI 10.1016/j.jocm.2019.100170
+  www.ApolloChoiceModelling.com
+
+Model name                                  : MNL_KA_Uebung_V1
+Model description                           : Simple MNL model on mode choice RP data from Karlsruhe
+Model run at                                : 2026-02-12 11:38:59.873459
+Estimation method                           : bgw
+Estimation diagnosis                        : Relative function convergence
+Optimisation diagnosis                      : Maximum found
+     hessian properties                     : Negative definite
+     maximum eigenvalue                     : -504.210528
+     reciprocal of condition number         : 0.150515
+Number of individuals                       : 3715
+Number of rows in database                  : 10608
+Number of modelled outcomes                 : 10608
+
+Number of cores used                        :  1 
+Model without mixing
+
+LL(start)                                   : -13513.47
+LL at equal shares, LL(0)                   : -13513.47
+LL at observed shares, LL(C)                : -12700.23
+LL(final)                                   : -12700.23
+Rho-squared vs equal shares                  :  0.0602 
+Adj.Rho-squared vs equal shares              :  0.06 
+Rho-squared vs observed shares               :  0 
+Adj.Rho-squared vs observed shares           :  0 
+AIC                                         :  25406.47 
+BIC                                         :  25428.28 
+
+Estimated parameters                        : 3
+Time taken (hh:mm:ss)                       :  00:00:0.84 
+     pre-estimation                         :  00:00:0.36 
+     estimation                             :  00:00:0.14 
+     post-estimation                        :  00:00:0.34 
+Iterations                                  :  7  
+
+Unconstrained optimisation.
+
+Estimates:
+            Estimate        s.e.   t.rat.(0)  p(1-sided)    Rob.s.e.
+asc_ped     -0.04468     0.02784      -1.605     0.05428     0.04167
+asc_bike    -0.30320     0.02873     -10.555     0.00000     0.04416
+asc_car      0.00000          NA          NA          NA          NA
+asc_put     -1.14031     0.03549     -32.128     0.00000     0.05018
+         Rob.t.rat.(0)  p(1-sided)
+asc_ped         -1.072      0.1418
+asc_bike        -6.866   3.293e-12
+asc_car             NA          NA
+asc_put        -22.723      0.0000
+
+
+Overview of choices for MNL model component :
+                                      ped     bike     car      put
+Times available                  10187.00 10563.00 7197.00 10430.00
+Times chosen                      3767.00  3068.00 2459.00  1314.00
+Percentage chosen overall           35.51    28.92   23.18    12.39
+Percentage chosen when available    36.98    29.04   34.17    12.60
+
+
+
+Classical covariance matrix:
+             asc_ped    asc_bike     asc_put
+asc_ped   7.7525e-04  5.0032e-04  4.9760e-04
+asc_bike  5.0032e-04  8.2513e-04  4.9616e-04
+asc_put   4.9760e-04  4.9616e-04    0.001260
+
+Robust covariance matrix:
+             asc_ped    asc_bike     asc_put
+asc_ped     0.001736    0.001015    0.001037
+asc_bike    0.001015    0.001950  9.4933e-04
+asc_put     0.001037  9.4933e-04    0.002518
+
+Classical correlation matrix:
+             asc_ped    asc_bike     asc_put
+asc_ped       1.0000      0.6256      0.5035
+asc_bike      0.6256      1.0000      0.4867
+asc_put       0.5035      0.4867      1.0000
+
+Robust correlation matrix:
+             asc_ped    asc_bike     asc_put
+asc_ped       1.0000      0.5518      0.4960
+asc_bike      0.5518      1.0000      0.4284
+asc_put       0.4960      0.4284      1.0000
+
+ 20 most extreme outliers in terms of lowest average per choice prediction:
+    ID Avg prob per choice
+ 10380           0.1060615
+ 10624           0.1060615
+ 11035           0.1060615
+ 11401           0.1060615
+ 11554           0.1060615
+ 12235           0.1060615
+ 12708           0.1060615
+ 13167           0.1060615
+ 13192           0.1060615
+ 13330           0.1060615
+ 13331           0.1060615
+ 13332           0.1060615
+ 13429           0.1060615
+ 13769           0.1060615
+ 13909           0.1060615
+ 13923           0.1060615
+ 14378           0.1060615
+ 15075           0.1060615
+ 15222           0.1060615
+ 15326           0.1060615
+
+Settings and functions used in model definition:
+
+apollo_control
+--------------
+                       Value                                                   
+modelName              "MNL_KA_Uebung_V1"                                      
+modelDescr             "Simple MNL model on mode choice RP data from Karlsruhe"
+indivID                "PersID"                                                
+outputDirectory        "output/"                                               
+debug                  "FALSE"                                                 
+nCores                 "1"                                                     
+workInLogs             "FALSE"                                                 
+seed                   "13"                                                    
+mixing                 "FALSE"                                                 
+HB                     "FALSE"                                                 
+noValidation           "FALSE"                                                 
+noDiagnostics          "FALSE"                                                 
+calculateLLC           "TRUE"                                                  
+analyticHessian        "FALSE"                                                 
+memorySaver            "FALSE"                                                 
+panelData              "TRUE"                                                  
+analyticGrad           "TRUE"                                                  
+analyticGrad_manualSet "FALSE"                                                 
+overridePanel          "FALSE"                                                 
+preventOverridePanel   "FALSE"                                                 
+noModification         "FALSE"                                                 
+
+Hessian routines attempted
+--------------------------
+numerical jacobian of LL analytical gradient
+
+Scaling used in computing Hessian
+---------------------------------
+              Value
+asc_ped  0.04467981
+asc_bike 0.30320102
+asc_put  1.14031108
+
+
+apollo_probabilities
+----------------------
+function (apollo_beta, apollo_inputs, functionality = "estimate") 
+{
+    apollo_attach(apollo_beta, apollo_inputs)
+    on.exit(apollo_detach(apollo_beta, apollo_inputs))
+    P = list()
+    V = list()
+    V[["ped"]] = asc_ped
+    V[["bike"]] = asc_bike
+    V[["car"]] = asc_car
+    V[["put"]] = asc_put
+    mnl_settings = list(alternatives = c(ped = 1, bike = 2, car = 3, 
+        put = 4), avail = list(ped = av_ped, bike = av_bike, 
+        car = av_car, put = av_put), choiceVar = mode_choice, 
+        utilities = V)
+    P[["model"]] = apollo_mnl(mnl_settings, functionality)
+    P = apollo_panelProd(P, apollo_inputs, functionality)
+    P = apollo_prepareProb(P, apollo_inputs, functionality)
+    return(P)
+}

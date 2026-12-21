@@ -1,0 +1,402 @@
+@import "tailwindcss";
+
+@source "../src/**/*.py";
+
+@theme {
+    --color-app-primary: #000000;
+    --color-app-secondary: #ffffff;
+    --color-app-primary-green: #088573;
+    --color-app-secondary-green: #2A7B9B;
+    --color-app-primary-grey: #667085;
+    --color-app-secondary-grey: #828282;
+    --color-app-inactive-grey: rgba(255, 255, 255, 0.7);
+    --color-table-header: #FCFCFD;
+    --color-table-outline: #EAECF0;
+    --color-table-secondary: #F8FAFC;
+    --color-button-primary: #333333;
+    --color-button-active: rgba(255, 255, 255, 0.3);
+    --color-button-remove: rgba(217, 76, 76, 0.8);
+    --color-button-add: rgba(92, 138, 64, 0.8);
+    --gradient-app-primary: linear-gradient(to bottom, var(--color-app-primary-green), var(--color-app-secondary-green));
+    --background-image-app-gradient: var(--gradient-app-primary);
+
+    --font-weight-normal: 500;
+    --font-weight-bold: 700;
+
+    --font-inter: "Inter", sans-serif;
+}
+
+@layer base {
+    body {
+        @apply antialiased overflow-hidden h-full w-full m-0 p-0 font-inter tracking-wide;
+        font-weight: var(--font-weight-normal) !important;
+    }
+
+    .nicegui-content {
+        padding: 0 !important;
+    }
+
+    .q-ripple {
+        display: none !important;
+    }
+
+    .q-btn:before {
+        content: none !important;
+    }
+
+    .q-field__control:before,
+    .q-field__control:after {
+        display: none !important;
+    }
+}
+
+@layer components {
+    /* BUTTONS */
+    .button-base {
+        @apply flex justify-start items-center rounded-lg;
+        background: transparent !important;
+        text-transform: none;
+        height: 2.5rem;
+    }
+
+    .button-primary {
+        background-color: var(--color-button-primary) !important;
+        color: var(--color-app-secondary) !important;
+    }
+
+    .button-secondary {
+        background-color: var(--color-app-secondary) !important;
+        color: var(--color-app-primary) !important;
+        border: 1px solid var(--color-button-primary);
+    }
+
+    .button-navbar {
+        @apply transition-all duration-300 w-full p-0 m-0;
+        color: var(--color-app-inactive-grey) !important;
+    }
+
+    .button-navbar .q-btn__content {
+        @apply w-full;
+        justify-content: flex-start !important;
+    }
+
+    .button-navbar:hover,
+    .button-navbar:focus,
+    .button-navbar-active {
+        @apply pl-5;
+        background-color: var(--color-button-active) !important;
+        color: var(--color-app-secondary) !important;
+    }
+
+    .button-navbar-highlighted {
+        color: var(--color-app-secondary) !important;
+    }
+
+    .button-remove .q-icon,
+    .button-hide .q-icon,
+    .button-add .q-icon,
+    .button-share .q-icon{
+        color: var(--color-app-primary) !important;
+    }
+
+    .button-remove-secondary .q-icon {
+        color: var(--color-app-secondary) !important;
+    }
+
+    .button-remove:hover .q-icon,
+    .button-remove-secondary:hover .q-icon{
+        color: var(--color-button-remove) !important;
+    }
+
+    .button-add:hover .q-icon,
+    .button-add-active .q-icon {
+        color: var(--color-button-add) !important;
+    }
+
+    .button-hide:hover .q-icon,
+    .button-share-active .q-icon {
+        color: var(--color-app-primary-green) !important;
+    }
+
+    .button-share:hover .q-icon,
+    .button-share-active:hover .q-icon {
+        color: var(--color-app-primary-grey) !important;
+    }
+
+
+
+    /* INPUTS */
+    .input-base {
+        @apply transition-all duration-200 h-8 w-full rounded-lg bg-app-secondary overflow-visible;
+        position: relative;
+    }
+
+    .input-base .q-field__control {
+        @apply rounded-lg outline-2 outline-table-outline px-2 h-8;
+    }
+
+    .input-base.q-field {
+        height: auto !important;
+    }
+
+    .input-base .q-field__bottom {
+        @apply absolute p-0 px-1 text-[10px] leading-none;
+        top: 100%;
+        left: 0;
+        transform: translateY(4px);
+        min-height: unset !important;
+    }
+
+    .input-base .q-field__wrapper {
+        @apply pb-0;
+    }
+
+    .input-base:hover .q-field__control,
+    .input-base:focus-within .q-field__control{
+        @apply rounded-lg outline-2 outline-app-primary-green px-2 h-8;
+    }
+
+    .input-base .q-field__prepend {
+        @apply h-full flex items-center;
+    }
+
+    .input-base .q-field__append,
+    .input-base .q-field__prepend {
+        @apply flex items-center justify-center;
+        height: 100% !important;
+    }
+
+    .input-base .q-field__append .q-btn {
+        @apply m-0;
+        min-height: unset !important;
+    }
+
+    .input-label .q-field__label {
+        @apply text-sm top-1.75;
+        color: var(--color-app-primary-grey);
+    }
+
+    .input-label .q-field__native {
+        @apply pt-4.5;
+    }
+
+    /* DROPDOWNS */
+    .select-base {
+        @apply h-8 rounded-lg px-2 transition-all duration-200 outline-2 outline-table-outline;
+    }
+
+    .select-base:hover,
+    .select-base:focus-within{
+        @apply outline-app-primary-green;
+    }
+
+    .select-base .q-field__control,
+    .select-base .q-field__native {
+        @apply h-8;
+        min-height: unset !important;
+        display: flex;
+        align-items: center;
+    }
+
+    .select-reference {
+        @apply h-12 w-60;
+    }
+
+
+    /* DROPDOWN MENU */
+    .select-menu-base {
+        @apply outline-2 outline-table-outline rounded-lg overflow-auto;
+        max-height: 10rem;
+    }
+
+    .select-menu-base .q-item {
+        min-height: 2rem !important;
+        transition: background 0.2s;
+    }
+
+    .select-menu-base .q-item:hover {
+        background-color: var(--color-table-header) !important;
+    }
+
+    .select-menu-base .q-item--active {
+        color: var(--color-app-primary-green) !important;
+    }
+
+    .select-table-cell {
+        @apply w-full h-full outline-none;
+    }
+
+    .select-table-cell .q-field__control {
+        @apply flex items-center h-full;
+        min-height: unset !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    .select-table-cell .q-field__native {
+        @apply h-full flex items-center py-0;
+        min-height: unset !important;
+    }
+
+    .navbar {
+        @apply h-screen w-64 gap-1.5 flex flex-col p-6 text-white bg-app-gradient overflow-y-auto;
+    }
+
+    .start-screen {
+        @apply w-screen h-screen bg-app-gradient p-16 overflow-y-auto flex-nowrap;
+    }
+
+    .column-layout { /* ??? */
+        @apply w-full gap-6 mt-4 flex-wrap flex;
+        align-items: flex-start;
+    }
+
+    .settings-column-item {
+        @apply gap-8 flex flex-col min-w-140;
+        flex: 1 1;
+    }
+
+    .settings-card {
+        @apply w-full p-0 shadow-none;
+    }
+
+
+    /* GRID LAYOUT*/
+    .grid-layout {
+        @apply w-full gap-4 items-center py-4 grid border-b border-table-outline;
+    }
+
+    .grid-layout-2-col {
+        @apply gap-12;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .grid-layout-3-col {
+        grid-template-columns: 3rem 1fr 3rem;
+    }
+
+    .grid-layout-4-col {
+        grid-template-columns: 3rem 1fr 1fr 3rem;
+    }
+
+    .grid-layout-6-col {
+        grid-template-columns: 3rem 3fr 3fr 1fr 1fr 3rem;
+    }
+
+    .grid-header:first-child {
+        @apply text-app-secondary-grey;
+    }
+
+    .grid-layout-labels {
+        @apply w-full gap-4 items-center py-4 grid border-b border-table-outline;
+    }
+
+
+    /* PAGE LAYOUT */
+    .page-container {
+        @apply flex flex-col flex-1 gap-2 p-6 w-full h-full overflow-x-hidden;
+        overflow-y: auto !important;
+    }
+
+    .page-footer {
+        @apply w-full flex flex-row justify-between items-center mt-auto gap-4 py-4;
+    }
+
+    .settings-footer {
+        justify-content: space-between !important;
+    }
+
+
+    .color-picker-frame {
+        @apply cursor-pointer flex flex-nowrap items-center justify-between rounded-lg px-2 transition-all duration-200 outline-2 outline-table-outline h-8 w-16;
+    }
+
+    .color-picker-frame:hover {
+        @apply outline-app-primary-green;
+    }
+
+    .color-swatch {
+        @apply w-5 h-5 aspect-square rounded-md shadow-sm;
+    }
+
+    .color-picker-icon {
+        @apply text-gray-400 text-sm w-4 h-4 flex items-center justify-center;
+    }
+
+
+    .table-card {
+        @apply w-full rounded-lg p-0 shadow-none outline-1 outline-table-outline overflow-hidden p-0 gap-0;
+    }
+
+    .table-overview {
+        @apply w-full p-4 items-center justify-between bg-app-primary-green;
+    }
+
+    .table-overview-label {
+        @apply outline-1 outline-app-secondary rounded-lg text-app-secondary text-center w-48 h-8 flex items-center justify-center;
+    }
+
+    .table-body {
+        @apply w-full overflow-x-auto gap-0;
+    }
+
+    .table-cell {
+        @apply px-3 border-b border-table-outline text-app-primary-grey h-12 bg-app-secondary;
+        display: flex !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        flex: 1 1 0% !important;
+    }
+
+    .recent-project-row {
+        @apply text-app-secondary;
+    }
+
+    .table-cell-secondary {
+        @apply bg-table-secondary;
+    }
+
+    .table-cell-header {
+        @apply bg-table-header text-app-primary sticky top-0 z-10;
+    }
+
+    .table-cell-select {
+        @apply bg-table-header h-12 flex-col justify-center overflow-hidden;
+    }
+
+    .grid-row {
+        @apply w-full gap-0 grid;
+    }
+
+    .start-page-grid-row {
+        @apply cursor-pointer transition-all duration-300 ease-out px-4;
+    }
+
+    .start-page-grid-row:hover {
+        @apply bg-button-active;
+    }
+
+    .header-sticky {
+        @apply sticky top-0 z-30 min-w-full;
+    }
+
+    .app-name {
+        @apply text-5xl font-bold text-white tracking-wide;
+    }
+
+    .dialog {
+        @apply p-8 rounded-lg;
+        min-width: 30rem !important;
+        width: 50rem;
+    }
+
+    .label-label {
+        @apply text-xs px-1.5 py-0.5 rounded bg-app-primary-grey text-app-secondary uppercase font-bold shrink-0;
+    }
+
+    .assignment-footer {
+        @apply fixed bottom-8 left-1/2 transform -translate-x-1/2
+               bg-app-secondary-grey text-white rounded-lg
+               shadow-2xl z-[100] flex items-center gap-4 px-4 py-2 border-none;
+    }
+}

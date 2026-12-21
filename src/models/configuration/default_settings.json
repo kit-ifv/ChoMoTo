@@ -1,0 +1,83 @@
+{
+  "result_color_scales": {
+    "Estimate": {
+      "threshold_color_scale": [
+        {
+          "color_code": "#000000",
+          "threshold": "-Infinity"
+        }
+      ]
+    },
+    "Std.err.": {
+      "threshold_color_scale": [
+        {
+          "color_code": "#000000",
+          "threshold": "-Infinity"
+        }
+      ]
+    },
+    "t-ratio(0)": {
+      "threshold_color_scale": [
+        {
+          "color_code": "#000000",
+          "threshold": "-Infinity"
+        }
+      ]
+    },
+    "p(1-sided)": {
+      "threshold_color_scale": [
+        {
+          "color_code": "#000000",
+          "threshold": "-Infinity"
+        }
+      ]
+    },
+    "Rob.std.err.": {
+      "threshold_color_scale": [
+        {
+          "color_code": "#000000",
+          "threshold": "-Infinity"
+        }
+      ]
+    },
+    "Rob.t-ratio(0)": {
+      "threshold_color_scale": [
+        {
+          "color_code": "#000000",
+          "threshold": "-Infinity"
+        }
+      ]
+    },
+    "Rob.p-val(0)": {
+      "threshold_color_scale": [
+        {
+          "color_code": "#000000",
+          "threshold": "-Infinity"
+        }
+      ]
+    }
+  },
+  "labels": [
+    {
+      "name": "basic_label",
+      "regex": "^regex$"
+    }
+  ],
+  "aliases": [
+    {
+      "name": "ped"
+    },
+    {
+      "name": "bike"
+    },
+    {
+      "name": "car"
+    },
+    {
+      "name": "put"
+    }
+  ],
+  "project_path": "",
+  "basic_separator": ";",
+  "availability_regex": "^rgx$"
+}

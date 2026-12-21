@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg
+*.egg-info/
+dist/
+build/
+*.log
+
+# Node.js
+node_modules/
+
+# Virtual environments
+venv/
+.env/
+.env.*
+
+# usertests
+usertestJan.md
+
+# Poetry
+poetry.lock
+
+# PyCharm
+.idea/
+*.iml
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Testing
+.coverage
+/tests/unit/models/model_computation/simulation_directories/runner/MNL_KA_Uebung_V1/output
+/tests/unit/models/model_computation/simulation_directories/builder/MNL_KA_Uebung_V1/MNL_KA_Uebung_V1.R
+/src/models/configuration/settings.json

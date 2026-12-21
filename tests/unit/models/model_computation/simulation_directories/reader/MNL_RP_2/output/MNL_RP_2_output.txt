@@ -1,0 +1,245 @@
+Model run by ar0305 using Apollo 0.3.6 on R 4.5.2 for Windows.
+Please acknowledge the use of Apollo by citing Hess & Palma (2019)
+  DOI 10.1016/j.jocm.2019.100170
+  www.ApolloChoiceModelling.com
+
+Model name                                  : MNL_RP_2
+Model description                           : Simple MNL model on mode choice RP data
+Model run at                                : 2026-02-04 09:43:26.301601
+Estimation method                           : bgw
+Estimation diagnosis                        : Relative function convergence
+Optimisation diagnosis                      : Maximum found
+     hessian properties                     : Negative definite
+     maximum eigenvalue                     : -0.778255
+     reciprocal of condition number         : 3.85012e-08
+Number of individuals                       : 500
+Number of rows in database                  : 1000
+Number of modelled outcomes                 : 1000
+
+Number of cores used                        :  1 
+Model without mixing
+
+LL(start)                                   : -1170.86
+LL at equal shares, LL(0)                   : -1170.86
+LL at observed shares, LL(C)                : -1085.14
+LL(final)                                   : -1025.16
+Rho-squared vs equal shares                  :  0.1244 
+Adj.Rho-squared vs equal shares              :  0.1142 
+Rho-squared vs observed shares               :  0.0553 
+Adj.Rho-squared vs observed shares           :  0.047 
+AIC                                         :  2074.32 
+BIC                                         :  2133.21 
+
+Estimated parameters                        : 12
+Time taken (hh:mm:ss)                       :  00:00:1.07 
+     pre-estimation                         :  00:00:0.26 
+     estimation                             :  00:00:0.07 
+     post-estimation                        :  00:00:0.74 
+Iterations                                  :  8  
+
+Unconstrained optimisation.
+
+Estimates:
+                 Estimate        s.e.   t.rat.(0)    Rob.s.e. Rob.t.rat.(0)
+asc_car          0.000000          NA          NA          NA            NA
+asc_bus          0.364898    1.027173      0.3552    1.010325        0.3612
+asc_air          1.530327    0.836606      1.8292    0.828601        1.8469
+asc_rail         0.858948    0.807757      1.0634    0.800931        1.0724
+b_tt_car        -0.003686    0.001556     -2.3697    0.001569       -2.3494
+b_tt_bus        -0.008813    0.002624     -3.3588    0.002619       -3.3648
+b_tt_air        -0.020476    0.006603     -3.1010    0.006438       -3.1808
+b_tt_rail       -0.011335    0.004390     -2.5821    0.004471       -2.5352
+b_access        -0.011405    0.006435     -1.7724    0.006299       -1.8105
+b_cost          -0.033898    0.003296    -10.2837    0.003178      -10.6661
+b_female_bus     0.171969    0.222211      0.7739    0.219487        0.7835
+b_female_air     0.138630    0.199532      0.6948    0.201630        0.6875
+b_female_rail    0.172553    0.173275      0.9958    0.179140        0.9632
+
+
+Overview of choices for MNL model component :
+                                    car    bus    air   rail
+Times available                  778.00 902.00 752.00 874.00
+Times chosen                     332.00 126.00 215.00 327.00
+Percentage chosen overall         33.20  12.60  21.50  32.70
+Percentage chosen when available  42.67  13.97  28.59  37.41
+
+
+
+Classical covariance matrix:
+                    asc_bus       asc_air      asc_rail      b_tt_car      b_tt_bus      b_tt_air     b_tt_rail      b_access        b_cost  b_female_bus  b_female_air b_female_rail
+asc_bus            1.055084      0.211884      0.179051    5.7105e-04     -0.002328    -9.312e-05     8.763e-05   -4.1064e-04    -2.325e-05      -0.02843     -0.012149      -0.01046
+asc_air            0.211884      0.699909      0.269182    7.5051e-04    1.6329e-04     -0.004069    1.7317e-04     -0.003079   -5.9772e-04      -0.01200     -0.023969      -0.01171
+asc_rail           0.179051      0.269182      0.652471    7.6878e-04    1.7032e-04   -1.9181e-04     -0.002781    -8.706e-05   -2.4439e-04      -0.01050     -0.006850      -0.01373
+b_tt_car         5.7105e-04    7.5051e-04    7.6878e-04     2.420e-06     5.211e-07    -4.592e-07    -2.261e-07    -9.032e-08     9.369e-07    -7.214e-06    -5.608e-06    -5.564e-06
+b_tt_bus          -0.002328    1.6329e-04    1.7032e-04     5.211e-07     6.885e-06    -4.675e-07    -1.680e-07    -3.575e-07     1.240e-06     6.697e-06     5.932e-06     2.444e-06
+b_tt_air         -9.312e-05     -0.004069   -1.9181e-04    -4.592e-07    -4.675e-07     4.360e-05    -1.748e-06     1.466e-05     5.357e-06     2.721e-05     3.140e-05     2.720e-05
+b_tt_rail         8.763e-05    1.7317e-04     -0.002781    -2.261e-07    -1.680e-07    -1.748e-06     1.927e-05    -4.126e-06     2.359e-06     3.595e-06    -1.917e-05    -2.038e-05
+b_access        -4.1064e-04     -0.003079    -8.706e-05    -9.032e-08    -3.575e-07     1.466e-05    -4.126e-06     4.140e-05     2.829e-06    -1.315e-05     2.441e-05     1.181e-05
+b_cost           -2.325e-05   -5.9772e-04   -2.4439e-04     9.369e-07     1.240e-06     5.357e-06     2.359e-06     2.829e-06     1.087e-05     1.560e-05     1.154e-07     1.403e-06
+b_female_bus      -0.028430     -0.011995     -0.010496    -7.214e-06     6.697e-06     2.721e-05     3.595e-06    -1.315e-05     1.560e-05       0.04938      0.016148       0.01534
+b_female_air      -0.012149     -0.023969     -0.006850    -5.608e-06     5.932e-06     3.140e-05    -1.917e-05     2.441e-05     1.154e-07       0.01615      0.039813       0.01570
+b_female_rail     -0.010461     -0.011709     -0.013735    -5.564e-06     2.444e-06     2.720e-05    -2.038e-05     1.181e-05     1.403e-06       0.01534      0.015697       0.03002
+
+Robust covariance matrix:
+                    asc_bus       asc_air      asc_rail      b_tt_car      b_tt_bus      b_tt_air     b_tt_rail      b_access        b_cost  b_female_bus  b_female_air b_female_rail
+asc_bus            1.020757      0.210897      0.132527    5.0765e-04     -0.002249   -3.0780e-04    3.0516e-04   -3.2660e-04    -2.883e-05      -0.04375      -0.01473      -0.01200
+asc_air            0.210897      0.686580      0.249134    7.5788e-04    2.0729e-04     -0.003827    3.3398e-04     -0.003127   -5.2588e-04      -0.02037      -0.02545      -0.01055
+asc_rail           0.132527      0.249134      0.641491    7.1560e-04    2.8855e-04    -1.076e-05     -0.002759   -4.0488e-04   -1.6471e-04      -0.01544     9.430e-05      -0.01543
+b_tt_car         5.0765e-04    7.5788e-04    7.1560e-04     2.462e-06     7.967e-07    -2.837e-07     3.077e-07    -5.405e-07     1.059e-06    -1.856e-05     3.059e-06    -1.422e-05
+b_tt_bus          -0.002249    2.0729e-04    2.8855e-04     7.967e-07     6.861e-06     2.110e-07    -4.027e-07    -9.993e-07     1.263e-06     3.287e-05     1.206e-05    -1.981e-06
+b_tt_air        -3.0780e-04     -0.003827    -1.076e-05    -2.837e-07     2.110e-07     4.144e-05    -2.519e-06     1.371e-05     4.538e-06     4.192e-05     6.039e-05     1.538e-05
+b_tt_rail        3.0516e-04    3.3398e-04     -0.002759     3.077e-07    -4.027e-07    -2.519e-06     1.999e-05    -2.364e-06     2.035e-06     2.091e-06    -6.158e-05    -2.836e-05
+b_access        -3.2660e-04     -0.003127   -4.0488e-04    -5.405e-07    -9.993e-07     1.371e-05    -2.364e-06     3.968e-05     4.018e-06     5.271e-05     6.052e-05    -6.931e-05
+b_cost           -2.883e-05   -5.2588e-04   -1.6471e-04     1.059e-06     1.263e-06     4.538e-06     2.035e-06     4.018e-06     1.010e-05    -1.300e-05    -3.827e-05    -2.869e-05
+b_female_bus      -0.043752     -0.020372     -0.015444    -1.856e-05     3.287e-05     4.192e-05     2.091e-06     5.271e-05    -1.300e-05       0.04817       0.01562       0.01511
+b_female_air      -0.014730     -0.025451     9.430e-05     3.059e-06     1.206e-05     6.039e-05    -6.158e-05     6.052e-05    -3.827e-05       0.01562       0.04065       0.01757
+b_female_rail     -0.012002     -0.010546     -0.015428    -1.422e-05    -1.981e-06     1.538e-05    -2.836e-05    -6.931e-05    -2.869e-05       0.01511       0.01757       0.03209
+
+Classical correlation matrix:
+                    asc_bus       asc_air      asc_rail      b_tt_car      b_tt_bus      b_tt_air     b_tt_rail      b_access        b_cost  b_female_bus  b_female_air b_female_rail
+asc_bus            1.000000       0.24657       0.21580      0.357366     -0.863797      -0.01373      0.019435     -0.062130     -0.006867     -0.124556      -0.05928     -0.058774
+asc_air            0.246566       1.00000       0.39833      0.576656      0.074386      -0.73659      0.047153     -0.571979     -0.216749     -0.064524      -0.14359     -0.080776
+asc_rail           0.215801       0.39833       1.00000      0.611787      0.080358      -0.03596     -0.784326     -0.016751     -0.091789     -0.058476      -0.04250     -0.098130
+b_tt_car           0.357366       0.57666       0.61179      1.000000      0.127656      -0.04470     -0.033101     -0.009023      0.182705     -0.020869      -0.01807     -0.020642
+b_tt_bus          -0.863797       0.07439       0.08036      0.127656      1.000000      -0.02698     -0.014585     -0.021172      0.143342      0.011486       0.01133      0.005376
+b_tt_air          -0.013730      -0.73659      -0.03596     -0.044705     -0.026982       1.00000     -0.060299      0.345107      0.246115      0.018545       0.02384      0.023773
+b_tt_rail          0.019435       0.04715      -0.78433     -0.033101     -0.014585      -0.06030      1.000000     -0.146053      0.163040      0.003685      -0.02188     -0.026790
+b_access          -0.062130      -0.57198      -0.01675     -0.009023     -0.021172       0.34511     -0.146053      1.000000      0.133358     -0.009198       0.01902      0.010590
+b_cost            -0.006867      -0.21675      -0.09179      0.182705      0.143342       0.24611      0.163040      0.133358      1.000000      0.021300    1.7545e-04      0.002456
+b_female_bus      -0.124556      -0.06452      -0.05848     -0.020869      0.011486       0.01854      0.003685     -0.009198      0.021300      1.000000       0.36420      0.398490
+b_female_air      -0.059278      -0.14359      -0.04250     -0.018068      0.011331       0.02384     -0.021880      0.019016    1.7545e-04      0.364205       1.00000      0.454019
+b_female_rail     -0.058774      -0.08078      -0.09813     -0.020642      0.005376       0.02377     -0.026790      0.010590      0.002456      0.398490       0.45402      1.000000
+
+Robust correlation matrix:
+                    asc_bus       asc_air      asc_rail      b_tt_car      b_tt_bus      b_tt_air     b_tt_rail      b_access        b_cost  b_female_bus  b_female_air b_female_rail
+asc_bus            1.000000       0.25192      0.163776      0.320217     -0.849962     -0.047325      0.067555      -0.05132     -0.008978     -0.197299     -0.072309     -0.066316
+asc_air            0.251920       1.00000      0.375398      0.582904      0.095508     -0.717380      0.090148      -0.59906     -0.199701     -0.112013     -0.152339     -0.071048
+asc_rail           0.163776       0.37540      1.000000      0.569402      0.137546     -0.002087     -0.770470      -0.08025     -0.064709     -0.087853    5.8394e-04     -0.107530
+b_tt_car           0.320217       0.58290      0.569402      1.000000      0.193846     -0.028088      0.043856      -0.05469      0.212297     -0.053888      0.009670     -0.050583
+b_tt_bus          -0.849962       0.09551      0.137546      0.193846      1.000000      0.012514     -0.034384      -0.06057      0.151772      0.057176      0.022828     -0.004222
+b_tt_air          -0.047325      -0.71738     -0.002087     -0.028088      0.012514      1.000000     -0.087526       0.33805      0.221832      0.029666      0.046527      0.013333
+b_tt_rail          0.067555       0.09015     -0.770470      0.043856     -0.034384     -0.087526      1.000000      -0.08394      0.143224      0.002131     -0.068305     -0.035410
+b_access          -0.051320      -0.59906     -0.080253     -0.054689     -0.060569      0.338053     -0.083943       1.00000      0.200724      0.038122      0.047649     -0.061422
+b_cost            -0.008978      -0.19970     -0.064709      0.212297      0.151772      0.221832      0.143224       0.20072      1.000000     -0.018633     -0.059722     -0.050401
+b_female_bus      -0.197299      -0.11201     -0.087853     -0.053888      0.057176      0.029666      0.002131       0.03812     -0.018633      1.000000      0.353025      0.384344
+b_female_air      -0.072309      -0.15234    5.8394e-04      0.009670      0.022828      0.046527     -0.068305       0.04765     -0.059722      0.353025      1.000000      0.486562
+b_female_rail     -0.066316      -0.07105     -0.107530     -0.050583     -0.004222      0.013333     -0.035410      -0.06142     -0.050401      0.384344      0.486562      1.000000
+
+ 20 most extreme outliers in terms of lowest average per choice prediction:
+  ID Avg prob per choice
+ 227          0.09144633
+ 166          0.10279936
+ 462          0.11721289
+ 253          0.11851276
+ 112          0.12953422
+ 317          0.13397513
+   2          0.13582162
+ 381          0.13850555
+ 231          0.15208917
+  43          0.15440071
+ 267          0.15677975
+  76          0.15709649
+ 125          0.15714515
+ 417          0.15746946
+ 300          0.15925722
+  86          0.16038063
+ 413          0.16135083
+ 453          0.16146483
+ 287          0.16378409
+ 418          0.16633430
+
+Settings and functions used in model definition:
+
+apollo_control
+--------------
+                       Value                                    
+modelDescr             "Simple MNL model on mode choice RP data"
+indivID                "ID"                                     
+outputDirectory        "output/"                                
+debug                  "FALSE"                                  
+modelName              "MNL_RP_2"                               
+nCores                 "1"                                      
+workInLogs             "FALSE"                                  
+seed                   "13"                                     
+mixing                 "FALSE"                                  
+HB                     "FALSE"                                  
+noValidation           "FALSE"                                  
+noDiagnostics          "FALSE"                                  
+calculateLLC           "TRUE"                                   
+analyticHessian        "FALSE"                                  
+memorySaver            "FALSE"                                  
+panelData              "TRUE"                                   
+analyticGrad           "TRUE"                                   
+analyticGrad_manualSet "FALSE"                                  
+overridePanel          "FALSE"                                  
+preventOverridePanel   "FALSE"                                  
+noModification         "FALSE"                                  
+
+Hessian routines attempted
+--------------------------
+numerical jacobian of LL analytical gradient
+
+Scaling used in computing Hessian
+---------------------------------
+                    Value
+asc_bus       0.364898114
+asc_air       1.530327079
+asc_rail      0.858948331
+b_tt_car      0.003686426
+b_tt_bus      0.008813284
+b_tt_air      0.020476235
+b_tt_rail     0.011334993
+b_access      0.011404571
+b_cost        0.033897520
+b_female_bus  0.171968939
+b_female_air  0.138629612
+b_female_rail 0.172553430
+
+
+apollo_probabilities
+----------------------
+function(apollo_beta, apollo_inputs, functionality="estimate"){
+
+  ### Attach inputs and detach after function exit
+  apollo_attach(apollo_beta, apollo_inputs)
+  on.exit(apollo_detach(apollo_beta, apollo_inputs))
+
+  ### Create list of probabilities P
+  P = list()
+  
+  ### List of utilities: these must use the same names as in mnl_settings, order is irrelevant
+  V = list()
+  V[["car"]]  = asc_car  + b_tt_car  * time_car                           + b_cost * cost_car 
+  V[["bus"]]  = asc_bus  + b_tt_bus  * time_bus  + b_access * access_bus  + b_cost * cost_bus  + b_female_bus * (female == 1)
+  V[["air"]]  = asc_air  + b_tt_air  * time_air  + b_access * access_air  + b_cost * cost_air  + b_female_air * (female == 1)
+  V[["rail"]] = asc_rail + b_tt_rail * time_rail + b_access * access_rail + b_cost * cost_rail + b_female_rail * (female == 1)
+  
+  ### Define settings for MNL model component
+  mnl_settings = list(
+    alternatives  = c(car=1, bus=2, air=3, rail=4), 
+    avail         = list(car=av_car, bus=av_bus, air=av_air, rail=av_rail), 
+    choiceVar     = choice,
+    utilities     = V
+  )
+  
+  ### Compute probabilities using MNL model
+  P[["model"]] = apollo_mnl(mnl_settings, functionality)
+
+  ### Take product across observation for same individual
+  P = apollo_panelProd(P, apollo_inputs, functionality)
+
+  ### Prepare and return outputs of function
+  P = apollo_prepareProb(P, apollo_inputs, functionality)
+  return(P)
+}
+
+LR_TEST:
+                 LL par
+MNL_RP     -1025.76   9
+MNL_RP_2   -1025.16  12
+Difference     0.60   3
+
+Likelihood ratio test-value:    1.2 
+Degrees of freedom:             3 
+Likelihood ratio test p-value:  0.753 
+INFORMATION: The p-value from the test is returned invisibly as an output from this function. Calling the function via result=apollo_lrTest(...) will save this output in an object called result (or otherwise named object). 
