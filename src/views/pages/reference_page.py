@@ -32,11 +32,14 @@ class ReferencePage(NavigablePage):
         "categories relative to it.\n"
         "- Dropdown: select the reference value for each factor. The number of unique values is shown "
         "below the dropdown.\n"
-        "- Easy Select: chooses the first value as reference in every category.\n"
+        "- Easy Select: automatically chooses the most frequently occurring value in the dataset "
+        "as the reference-value for each category.\n"
         "- Eye icon: ignores a factor so it is excluded from further processing.\n\n"
         "To go further: choose a reference value for every categorical influence factor."
     )
     _EMPTY_ERROR = "No columns were selected as categorical datatype."
+    _EASY_SELECT_DESC = ("Automatically chooses the most frequently occurring value in the dataset "
+                         "as the reference-value for each category.")
 
     def __init__(self, view_model: ReferenceViewModel):
         self.view_model: ReferenceViewModel = view_model
@@ -51,7 +54,7 @@ class ReferencePage(NavigablePage):
                 "Easy Select",
                 on_click=self._on_easy_select,
             ).tooltip(
-                "Chooses first reference value in every category."
+                self._EASY_SELECT_DESC
             ).classes("btn-base button-primary")
 
     @ui.refreshable
