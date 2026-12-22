@@ -45,15 +45,12 @@
 - [Manual Workflow](#manual-workflow)
 - [Automatic Workflow](#automatic-workflow)
 
-### 📎 Additionals
-- [Technical Documentation](#technical-documentation)
-
 # Prerequisites
 
 Before installing the application, make sure the following software is installed and added to your system `PATH`.
 
 ### 🐍 Python
-- **Python 3.14.2** installed and added to `PATH`
+- **Python 3.14.x** installed and added to `PATH`
   - Verify the installation: `python --version` to make sure
 
 ### 📦 Poetry
@@ -72,7 +69,7 @@ Before installing the application, make sure the following software is installed
 
 1. **Clone the repository**
 ```bash
-   git clone https://github.com/ratuschnypiotr/ChoMoTo
+   git clone https://github.com/kit-ifv/ChoMoTo.git
 ```
 
 2. **Navigate to the project `src` directory**
@@ -176,7 +173,7 @@ This step is optional and does not affect the result script. Labels let you grou
 
 ### Step 6: References
 
-Choose a reference value for every categorical influence factor. The "Easy Select" button automatically picks the last value of each factor as its reference.
+Choose a reference value for each categorical influence factor. The **"Easy Select"** button automatically selects the most frequent value in the dataset for each factor as its reference value.
 
 > **To progress:** Choose a **reference characteristic** for all factors.
 
@@ -223,20 +220,3 @@ To estimate the best model configuration automatically, complete manual steps 1�
 While the calculation runs, the best parameters found in each iteration are displayed below. Depending on the number of parameters in your project, this may take some time. To speed it up, you can increase the number of cores used for the calculation in the settings.
 
 When the calculation finishes, you can open the results. They show the models from every iteration, as well as the estimated best final model.
-
-# Technical Documentation
-
-Below you'll find the technical documentation covering the main project structure. 
-> ⚠️ **Note:** This documentation is not yet complete — it currently covers only the first version of the application. The first document (Requirements Specification) is only available in german.
-
-### 📋 Requirements Specification
-- 📄 [Requirements Specification v1.0](./docs/requirements.pdf)
-
-### ✏️ Draft Document
-- 📄 [Draft Document v1.0](./docs/draft.pdf)
-
-### 🛠️ Implementation Documentation
-- 📄 [Implementation Documentation v1.0](./docs/implementation.pdf)
-
-### ✅ Quality Assurance Documentation
-- 📄 [Quality Assurance v1.0](./docs/testing.pdf)
