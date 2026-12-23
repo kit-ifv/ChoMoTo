@@ -1,5 +1,6 @@
 from src.models.automation.transformation_type import TransformationType
-from src.models.data.betaparameters.beta_parameter import BetaParameter, SingleBetaParameter
+from src.models.data.betaparameters.beta_parameter import BetaParameter
+from src.models.data.betaparameters.single_beta_parameter import SingleBetaParameter
 from src.models.data.betaparameters.beta_parameter_manager import BetaParameterManager
 from src.models.data.column.column_type import ColumnType
 from src.models.project.choice_model import ChoiceModel

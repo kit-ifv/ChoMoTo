@@ -1,6 +1,7 @@
 from collections import defaultdict
 from functools import cached_property
 
+from src.models.automation.transformation_type import TransformationType
 from src.viewmodels.model_communicator import ModelCommunicator
 from src.viewmodels.model_object_finder import ModelObjectFinder
 from src.viewmodels.navigable_view_model import NavigableViewModel
@@ -37,6 +38,7 @@ class InfluenceFactorViewModel(NavigableViewModel):
     _PROP_ALTERNATIVE_PARAM_TO_CHECK = "alternative_parameter_to_checkbox"
     _PROP_PARAMETER_IS_SHARED = "parameter_is_shared"
     _PROP_ALTERNATIVE_LABEL_TO_CHECK = "alternative_label_to_checkbox"
+    _PROP_CHOSEN_PARAM = "chosen_parameters"
 
     _ERROR_INVALID_PROJECT = "Error while loading project."
     _ERROR_MISSING_NAME = "Project name must be set."
@@ -74,7 +76,11 @@ class InfluenceFactorViewModel(NavigableViewModel):
         if self._beta_parameter_proxy.update_parameter(
             parameter=parameter_object, alternative=alternative_object, activated=not check
         ):
-            self._clear_cache(self._PROP_ALTERNATIVE_PARAM_TO_CHECK, self._PROP_ALTERNATIVE_LABEL_TO_CHECK)
+            self._clear_cache(
+                self._PROP_ALTERNATIVE_PARAM_TO_CHECK,
+                self._PROP_ALTERNATIVE_LABEL_TO_CHECK,
+                self._PROP_CHOSEN_PARAM,
+            )
 
     def on_set_influence_factor_by_alternative_label(self, alternative: str, label: str, check: bool):
         alternative_object = self._model_object_finder.find_alternative_by_name(name=alternative)
@@ -99,7 +105,7 @@ class InfluenceFactorViewModel(NavigableViewModel):
                 updated = True
 
         if updated:
-            self._clear_cache(self._PROP_ALTERNATIVE_PARAM_TO_CHECK)
+            self._clear_cache(self._PROP_ALTERNATIVE_PARAM_TO_CHECK, self._PROP_CHOSEN_PARAM)
             if hasattr(self, self._PROP_ALTERNATIVE_LABEL_TO_CHECK):
                 self._clear_cache(self._PROP_ALTERNATIVE_LABEL_TO_CHECK)
 
@@ -113,7 +119,6 @@ class InfluenceFactorViewModel(NavigableViewModel):
             if self.alternative_parameter_to_checkbox.get((alt, param)) != self.FACTOR_BLOCKED_CODE
         ]
         self._toggle_influence_factors(items_to_check)
-        self._clear_cache(self._PROP_ALTERNATIVE_PARAM_TO_CHECK, self._PROP_ALTERNATIVE_LABEL_TO_CHECK)
 
     def on_set_all_parameter_influence_factors(self, parameter: str):
         items_to_check = [
@@ -122,7 +127,6 @@ class InfluenceFactorViewModel(NavigableViewModel):
             if self.alternative_parameter_to_checkbox.get((alt, parameter)) != self.FACTOR_BLOCKED_CODE
         ]
         self._toggle_influence_factors(items_to_check)
-        self._clear_cache(self._PROP_ALTERNATIVE_PARAM_TO_CHECK, self._PROP_ALTERNATIVE_LABEL_TO_CHECK)
 
     def _toggle_influence_factors(self, items):
         if not items:
@@ -142,7 +146,6 @@ class InfluenceFactorViewModel(NavigableViewModel):
             if self.alternative_label_to_checkbox.get((alt, label)) != self.FACTOR_BLOCKED_CODE
         ]
         self._toggle_label_influence_factors(items_to_check)
-        self._clear_cache(self._PROP_ALTERNATIVE_LABEL_TO_CHECK, self._PROP_ALTERNATIVE_PARAM_TO_CHECK)
 
     def _toggle_label_influence_factors(self, items):
         if not items:
@@ -163,6 +166,7 @@ class InfluenceFactorViewModel(NavigableViewModel):
             self._PROP_ALTERNATIVE_PARAM_TO_CHECK,
             self._PROP_PARAMETER_IS_SHARED,
             self._PROP_ALTERNATIVE_LABEL_TO_CHECK,
+            self._PROP_CHOSEN_PARAM,
         )
         self._current_project = self._model_communicator.application_state.loaded_project
 
@@ -205,6 +209,7 @@ class InfluenceFactorViewModel(NavigableViewModel):
                 self._PROP_PARAMETER_IS_SHARED,
                 self._PROP_ALTERNATIVE_LABEL_TO_CHECK,
                 self._PROP_ALTERNATIVE_PARAM_TO_CHECK,
+                self._PROP_CHOSEN_PARAM,
             )
 
     def on_set_label_type(self, label: str, is_shared: bool):
@@ -345,3 +350,45 @@ class InfluenceFactorViewModel(NavigableViewModel):
                 is_shared_map[full_name] = p.is_shared
 
         return is_shared_map
+
+    @cached_property
+    def chosen_parameters(self) -> list[dict]:
+        enabled: dict[str, list[str]] = {}
+        for (alt, name), state in self.alternative_parameter_to_checkbox.items():
+            if state == self.FACTOR_ENABLED_CODE:
+                enabled.setdefault(name, []).append(alt)
+
+        rows = []
+        for name, alts in sorted(enabled.items()):
+            p = self._model_object_finder.find_beta_parameter_by_name(name=name)
+            if p is None:
+                continue
+            rows.append({
+                "name": name,
+                "alternatives": sorted(alts),
+                "transformable": not p.name,
+                "transformation": p.transformation_type.name,
+            })
+        return rows
+
+    def on_set_transformation(self, parameter: str, transformation: str) -> str | None:
+        """Returns an error message, or None on success."""
+        p = self._model_object_finder.find_beta_parameter_by_name(name=parameter)
+        if p is None:
+            return f"Parameter '{parameter}' not found."
+        if p.name and transformation != "LINEAR":
+            return "Categorical parameters can't be transformed."
+        # TODO: for LOG/BOXCOX, reject columns with negative values or -99 codes
+
+        targets = [p]
+        for alternative in self._column_data.get_choice_column().alternatives:
+            for ep in alternative.beta_parameters:
+                if ep.column_name == p.column_name and ep.name == p.name:
+                    print(alternative.alias.name, ep.column_name, "same object:", ep is p)
+                    targets.append(ep)
+
+        for target in targets:
+            target.set_transformation(TransformationType[transformation])
+
+        self._clear_cache(self._PROP_CHOSEN_PARAM)
+        return None

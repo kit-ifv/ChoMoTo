@@ -1,7 +1,7 @@
 from functools import cached_property
 
 from src.models.data.alternative import Alternative
-from src.models.data.betaparameters.beta_parameter import InteractionEffect
+from src.models.data.betaparameters.interaction_effect import InteractionEffect
 from src.viewmodels.model_communicator import ModelCommunicator
 from src.viewmodels.model_object_finder import ModelObjectFinder
 from src.viewmodels.navigable_view_model import NavigableViewModel

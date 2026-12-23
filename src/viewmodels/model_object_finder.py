@@ -1,7 +1,8 @@
 from src.models.configuration.settings import Settings
 from src.models.data.alias import Alias
 from src.models.data.alternative import Alternative
-from src.models.data.betaparameters.beta_parameter import BetaParameter, InteractionEffect
+from src.models.data.betaparameters.beta_parameter import BetaParameter
+from src.models.data.betaparameters.interaction_effect import InteractionEffect
 from src.models.data.column.column import Column
 from src.models.data.column.strategies.influence_factors import CategoricalInfluenceFactor
 from src.models.data.label import Label

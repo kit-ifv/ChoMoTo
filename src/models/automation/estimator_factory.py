@@ -17,7 +17,7 @@ from src.models.automation.search import InteractionPhase, SearchConfig, SingleP
 from src.models.automation.transformation_type import TransformationType
 
 from src.models.configuration.settings import Settings
-from src.models.data.betaparameters.beta_parameter import InteractionEffect
+from src.models.data.betaparameters.interaction_effect import InteractionEffect
 
 
 def transformation_entry(parameter) -> Optional[dict]:

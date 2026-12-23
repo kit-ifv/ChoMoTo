@@ -36,7 +36,6 @@ class AlternativeMapper:
         :return: The alternative.
         """
         from src.models.data.column.column import Column
-        from src.models.data.column.strategies.strategy_saving import StrategyMapper
 
         avail_col: "Column | None" = None
         if model.available is not None:
@@ -55,7 +54,8 @@ class AlternativeMapper:
             alias=model.alias,
             available=avail_col,
             beta_parameter={BetaParameterMapper.from_model(parameter) for parameter in model.beta_parameters},
-            interaction_effects={BetaParameterMapper.from_model(effect) for effect in model.interaction_effects},
+            interaction_effects={BetaParameterMapper.interaction_from_model(effect) for effect in
+                                 model.interaction_effects},
         )
 
     @staticmethod

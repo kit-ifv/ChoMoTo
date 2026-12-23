@@ -1,6 +1,6 @@
 from typing import Any
 
-from src.models.data.betaparameters.beta_parameter import SingleBetaParameter
+from src.models.data.betaparameters.single_beta_parameter import SingleBetaParameter
 from src.models.data.betaparameters.characteristic import Characteristic
 from src.models.data.column.column_type import ColumnType
 from src.models.data.column.strategies.column_strategy import ColumnStrategy

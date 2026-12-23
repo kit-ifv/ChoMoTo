@@ -3,7 +3,8 @@ from __future__ import annotations
 from typing import Any
 
 from src.models.data.alternative import Alternative
-from src.models.data.betaparameters.beta_parameter import BetaParameter, SingleBetaParameter
+from src.models.data.betaparameters.beta_parameter import BetaParameter
+from src.models.data.betaparameters.single_beta_parameter import SingleBetaParameter
 from src.models.data.betaparameters.beta_parameter_type import BetaParameterType
 from src.models.data.label import Label
 

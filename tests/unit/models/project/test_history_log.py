@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from src.models.data.alternative import Alternative
-from src.models.data.betaparameters.beta_parameter import SingleBetaParameter
+from src.models.data.betaparameters.single_beta_parameter import SingleBetaParameter
 from src.models.data.betaparameters.beta_parameter_manager import BetaParameterManager
 from src.models.data.column.column import Column
 from src.models.data.column.column_data import ColumnData

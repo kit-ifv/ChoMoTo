@@ -1,3 +1,5 @@
+import re
+
 from nicegui import ui
 
 from src.viewmodels.pages.overview_view_model import OverviewViewModel
@@ -25,6 +27,11 @@ class OverviewPage(NavigablePage):
     _EMPTY_ERROR = "No beta parameters configured."
     _UTILITY_TITLE = "Utility functions per alternative:"
     _UTILITY_HINT = "Each alternative's utility function. Check that every beta parameter is used as intended."
+
+    _R_TOKEN = re.compile(
+        r"""(?P<skip>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`|\#[^\n]*|\d+(?:\.\d*)?[eE][+-]?\d+)"""
+        r"""|[ \t]*(?P<op><<-|->>|<-|->|<=|>=|==|!=|&&|\|\||\|>|%[^%\n]*%|[+\-*/&|<>=~,])[ \t]*"""
+    )
 
     _LEGEND_TEXT = """
 Legend:
@@ -97,6 +104,15 @@ Labels just simplify selection. The resulting Parameters fit in the categories f
         if not utility_functions:
             return
 
+        ui.add_css("""
+            .utility-code pre,
+            .utility-code code {
+                white-space: pre-wrap !important;
+                word-break: normal !important;
+                overflow-wrap: normal !important;
+            }
+        """)
+
         ui.label(cls._UTILITY_TITLE).classes("text-lg font-semibold mt-6")
         ui.label(cls._UTILITY_HINT).classes("text-sm text-app-secondary-grey")
 
@@ -104,12 +120,30 @@ Labels just simplify selection. The resulting Parameters fit in the categories f
             for alternative, r_code in utility_functions.items():
                 cls._render_utility_card(alternative, r_code)
 
-    @staticmethod
-    def _render_utility_card(alternative: str, r_code: str) -> None:
+    @classmethod
+    def _render_utility_card(cls, alternative: str, r_code: str) -> None:
         with ui.card().classes("w-full p-0 gap-0 overflow-hidden"):
             with ui.row().classes("w-full items-center gap-2 px-4 py-2 bg-slate-100 border-b"):
                 ui.icon("functions").classes("text-slate-600")
                 ui.label(str(alternative)).classes("font-semibold text-slate-800")
                 ui.badge("R").props("color=blue-grey-6 outline").classes("ml-auto")
 
-            ui.code(r_code, language="r").classes("w-full font-mono text-sm m-0")
+            ui.code(cls._add_break_points(r_code), language="r").classes(
+                "utility-code w-full min-w-0 font-mono text-sm m-0"
+            )
+
+    @classmethod
+    def _add_break_points(cls, code: str) -> str:
+        def repl(m: re.Match) -> str:
+            if m["skip"]:
+                return m["skip"]
+            op = m["op"]
+            before = code[:m.start()].rstrip()
+            if op == ",":
+                return ", "
+
+            if op in ("+", "-") and (not before or before[-1] in "(,[{=+-*/^<>&|~"):
+                return m.group(0)[: m.group(0).index(op)] + op
+            return f" {op} "
+
+        return cls._R_TOKEN.sub(repl, code)

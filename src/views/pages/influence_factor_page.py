@@ -25,6 +25,7 @@ class InfluenceFactorPage(NavigablePage):
         "- Search: filter columns by name.\n"
     )
     _ALWAYS_EXPANDED = "basic_label"
+    _TRANSFORMATIONS = {"LINEAR": "Linear", "LOG": "Logarithmic", "BOXCOX": "Box-Cox"}
 
     def __init__(self, view_model: InfluenceFactorViewModel):
         self.view_model: InfluenceFactorViewModel = view_model
@@ -33,6 +34,7 @@ class InfluenceFactorPage(NavigablePage):
         self._cell_refreshable: dict[tuple[str, str, str], refreshable] = {}
         self._cell_by_id: dict[int, tuple[str, str, str]] = {}
         self._id_by_cell: dict[tuple[str, str, str], int] = {}
+        self._chosen_search_query: str = ""
         super().__init__()
 
     def create_header_actions(self):
@@ -55,8 +57,16 @@ class InfluenceFactorPage(NavigablePage):
 
     def create_ui(self):
         MarqueeSelection.add_assets()
-        with ui.card().classes("table-card overflow-auto w-full mt-4"):
+        with ui.card().classes("table-card overflow-auto w-full mt-4 shrink-0").style(
+                "height: auto; max-height: none;"
+        ):
             self._render_grid()
+
+        with ui.card().classes("w-full mt-4 shrink-0"):
+            with ui.row().classes("w-full items-center justify-between"):
+                ui.label("Chosen parameters").classes("font-bold")
+                self._render_chosen_search_bar()
+            self._render_chosen_list()
 
     def _render_search_bar(self):
         with ui.input(
@@ -198,37 +208,42 @@ class InfluenceFactorPage(NavigablePage):
             if cell_fn:
                 cell_fn.refresh()
 
+        self._render_chosen_list.refresh()
+
     def _handle_interaction(self, alt, name, col_type, action, value=None):
-        if action == "checkbox":
-            self._apply_cell_value(alt, name, col_type, value)
+        match action:
+            case "checkbox":
+                self._apply_cell_value(alt, name, col_type, value)
 
-            cell_fn = self._cell_refreshable.get((alt, name, col_type))
-            if cell_fn:
-                cell_fn.refresh()
-
-        elif action == "column_click":
-            if col_type == "label":
-                self.view_model.on_set_all_label_influence_factors(name)
-            else:
-                self.view_model.on_set_all_parameter_influence_factors(name)
-
-            for (a, n, t), cell_fn in self._cell_refreshable.items():
-                if n == name and t == col_type:
+                cell_fn = self._cell_refreshable.get((alt, name, col_type))
+                if cell_fn:
                     cell_fn.refresh()
 
-        elif action == "type_change":
-            if col_type == "label":
-                self.view_model.on_set_label_type(name, value)
-            else:
-                self.view_model.on_set_parameter_type(name, value)
+            case "column_click":
+                if col_type == "label":
+                    self.view_model.on_set_all_label_influence_factors(name)
+                else:
+                    self.view_model.on_set_all_parameter_influence_factors(name)
 
-            self._render_grid.refresh()
+                for (a, n, t), cell_fn in self._cell_refreshable.items():
+                    if n == name and t == col_type:
+                        cell_fn.refresh()
 
-        elif action == "select_all":
-            self.view_model.on_set_all_influence_factors()
+            case "type_change":
+                if col_type == "label":
+                    self.view_model.on_set_label_type(name, value)
+                else:
+                    self.view_model.on_set_parameter_type(name, value)
 
-            for cell_fn in self._cell_refreshable.values():
-                cell_fn.refresh()
+                self._render_grid.refresh()
+
+            case "select_all":
+                self.view_model.on_set_all_influence_factors()
+
+                for cell_fn in self._cell_refreshable.values():
+                    cell_fn.refresh()
+
+        self._render_chosen_list.refresh()
 
     def _render_select_all_header(self):
         with ui.button(
@@ -256,3 +271,64 @@ class InfluenceFactorPage(NavigablePage):
                     None, n, t, "type_change", not s
                 ),
             ).classes("button-base " + ("button-share-active" if is_shared else "button-share"))
+
+    @ui.refreshable
+    def _render_chosen_list(self):
+        rows = self.view_model.chosen_parameters
+        if not rows:
+            ui.label("No parameters chosen yet.").classes("text-sm text-gray-500")
+            return
+
+        rows = [row for row in rows if self._chosen_search_query in row["name"].lower()]
+        if not rows:
+            ui.label("No parameters match your search.").classes("text-sm text-gray-500")
+            return
+
+        with ui.row().classes("w-full gap-3 flex-wrap items-stretch"):
+            for row in rows:
+                self._render_parameter_box(row)
+
+    def _render_parameter_box(self, row: dict):
+        name = row["name"]
+
+        with ui.card().classes("w-60 p-3 gap-2"):
+            with ui.row().classes("w-full items-center justify-between no-wrap"):
+                ui.label(name).classes("font-bold truncate").tooltip(name)
+                if row["transformation"] != "LINEAR":
+                    ui.button(
+                        icon="close",
+                        on_click=lambda _, n=name: self._set_transformation(n, "LINEAR"),
+                    ).props('flat dense round size="sm"').tooltip("Remove transformation")
+
+            ui.label(", ".join(row["alternatives"])).classes("text-xs text-gray-500")
+
+            if not row["transformable"]:
+                ui.label("Categorical: no transformation").classes("w-full text-center my-auto text-sm text-gray-500")
+                return
+
+            ui.select(
+                self._TRANSFORMATIONS,
+                label="Transformation",
+                value=row["transformation"],
+                on_change=lambda e, n=name: self._set_transformation(n, e.value),
+            ).props("outlined dense").classes("w-full")
+
+    def _set_transformation(self, name: str, transformation: str):
+        error = self.view_model.on_set_transformation(name, transformation)
+        if error:
+            ui.notify(error, type="negative")
+        self._render_chosen_list.refresh()
+
+    def _render_chosen_search_bar(self):
+        with ui.input(
+                placeholder="Search chosen parameter...",
+                on_change=lambda e: self._on_chosen_search_change(e.value),
+        ).props(
+           "outlined dense clearable debounce=300"
+        ).classes("w-64") as search:
+            with search.add_slot("prepend"):
+                ui.icon("search")
+
+    def _on_chosen_search_change(self, query: str | None):
+        self._chosen_search_query = (query or "").strip().lower()
+        self._render_chosen_list.refresh()

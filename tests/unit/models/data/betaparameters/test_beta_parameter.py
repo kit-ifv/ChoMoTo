@@ -1,6 +1,6 @@
 import pytest
 
-from src.models.data.betaparameters.beta_parameter import SingleBetaParameter
+from src.models.data.betaparameters.single_beta_parameter import SingleBetaParameter
 from src.models.data.betaparameters.beta_parameter_type import BetaParameterType
 from src.models.data.betaparameters.characteristic import Characteristic
 from src.models.data.label import Label

@@ -2,8 +2,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+if TYPE_CHECKING:
+    from src.models.data.betaparameters.interaction_effect import InteractionEffect
+
 from src.models.data.alias import Alias
-from src.models.data.betaparameters.beta_parameter import BetaParameter, InteractionEffect
+from src.models.data.betaparameters.beta_parameter import BetaParameter
 
 if TYPE_CHECKING:
     from src.models.data.column.column import Column
@@ -26,7 +29,7 @@ class Alternative:
         alias: Alias | None = None,
         available: Column | None = None,
         beta_parameter: set[BetaParameter] | None = None,
-        interaction_effects: set[BetaParameter] | None = None,
+        interaction_effects: set[InteractionEffect] | None = None
     ):
         self._name = name
         self.is_reference = is_reference
@@ -36,9 +39,7 @@ class Alternative:
             self.alias = Alias(name=name)
         self.available = available
         self._beta_parameter: set[BetaParameter] = beta_parameter if beta_parameter is not None else set()
-        self._interaction_effects: set[InteractionEffect] = (
-            set() if interaction_effects is None else set(interaction_effects)
-        )
+        self._interaction_effects: set[InteractionEffect] = set(interaction_effects or ())
 
     @property
     def name(self) -> str:

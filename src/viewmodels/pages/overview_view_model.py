@@ -94,14 +94,24 @@ class OverviewViewModel(NavigableViewModel):
     @cached_property
     def beta_parameter(self) -> list[str]:
         """
-        Returns a list of beta parameters.
+        Returns a list of beta parameters, including Box-Cox lambdas.
 
         :return: A list with beta parameter names.
         """
         if self._column_data.get_choice_column() is None:
             return []
 
-        return list(BetaParameterManager.get_all_parameter_names(self._column_data.get_choice_column().alternatives))
+        alternatives = self._column_data.get_choice_column().alternatives
+        names = list(BetaParameterManager.get_all_parameter_names(alternatives))
+
+        lambdas = {
+            p.transformation_parameter
+            for alternative in alternatives
+            for p in alternative.beta_parameters
+            if p.transformation_parameter
+        }
+
+        return names + sorted(lambdas)
 
     @property
     def utility_functions(self) -> dict[str, str]:
