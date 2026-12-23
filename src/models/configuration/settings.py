@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from typing import ClassVar, Dict
+from typing import ClassVar, Dict, Final
 
 from pydantic import BaseModel, Field, PrivateAttr
 
@@ -30,6 +30,8 @@ class Settings(BaseModel):
     _DEFAULT_PROJECT_PATH: ClassVar[Path] = Path.home() / "Desktop" / "Chomoto"
     _CURRENT_SETTINGS_PATH: ClassVar[Path] = Path(__file__).parent / "settings.json"
 
+    APP_VERSION: Final[str] = "v1.0.0"
+
     _instance: ClassVar["Settings | None"] = None
     _load_path: Path | None = PrivateAttr(default=None)
 
@@ -42,6 +44,7 @@ class Settings(BaseModel):
     availability_regex: str = "$_avail"
     correlation_threshold: float = 0.75
     used_cores: int = os.cpu_count()
+
 
     # ################## Pydantic related #######################
 

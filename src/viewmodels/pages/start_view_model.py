@@ -73,8 +73,8 @@ class StartViewModel(NavigableViewModel):
         """
         project_file = Path(project_path) / self._PROJECT_DATA_FILE
         if project_file.exists():
-            self._application_state.load_project(path=Path(project_path))
-            self._navigation_manager.next_page()
+            if self._application_state.load_project(path=Path(project_path)):
+                self._navigation_manager.next_page()
             self._clear_cache(self._PROP_RECENT_PROJECTS)
         else:
             Notifier.error(self._ERROR_INVALID_PROJECT)
@@ -84,8 +84,8 @@ class StartViewModel(NavigableViewModel):
 
         :param project: the project dictionary to be opened.
         """
-        self._application_state.load_project(Path(project[self._PROJECT_PATH_TAG]))
-        self._navigation_manager.next_page()
+        if self._application_state.load_project(Path(project[self._PROJECT_PATH_TAG])):
+            self._navigation_manager.next_page()
         self._clear_cache(self._PROP_RECENT_PROJECTS)
 
     def on_delete_project(self, project: dict):

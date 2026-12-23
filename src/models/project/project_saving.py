@@ -28,6 +28,7 @@ class ProjectModel(BaseModel):
     project_name: str
     calculator_config: CalculatorConfig
     path: Path
+    app_version: str | None = None
 
 
 class ProjectMapper:
@@ -56,6 +57,7 @@ class ProjectMapper:
                 template_path=project.model_calculator.get_template_path(),
             ),
             path=Path(""),
+            app_version=settings.APP_VERSION
         )
 
     @staticmethod

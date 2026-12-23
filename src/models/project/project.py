@@ -1,12 +1,12 @@
 from __future__ import annotations
 
+import json
 import shutil
 from copy import deepcopy
 from pathlib import Path
 
 from src.models.automation.estimator_factory import build_simple_estimator
 
-from src.models.automation.automatic_estimator import SimpleEstimator
 from src.models.configuration.settings import Settings
 from src.models.data.parser.parser_config import CSVParserConfig, ExcelParserConfig
 from src.models.data.parser.parser_type import ParserType
@@ -20,6 +20,8 @@ from src.views.Notifier import Notifier
 
 
 class Project:
+    _TEMPLATE_PATH = "src/models/model_computation/templates/template_all_types.R.j2"
+
     def __init__(
         self,
         history_log: HistoryLog,
@@ -66,7 +68,7 @@ class Project:
         models_directory = settings.project_path / name / "models"
         script_builder = RScriptBuilder(
             template_path=Path(
-                "models/model_computation/templates/template_all_types.R.j2"
+                cls._TEMPLATE_PATH
             ).resolve(),  # change template path here
             models_directory=models_directory,
         )
@@ -93,7 +95,7 @@ class Project:
         from .project_saving import ProjectMapper
 
         try:
-            # project_path = self.path / self.name todo let user choo se path and then
+            # project_path = self.path / self.name todo let user choose path and then
             project_path = Settings.get_instance().project_path / self.name
             project_path.mkdir(parents=True, exist_ok=True)
 
@@ -107,7 +109,7 @@ class Project:
                     return False
             return True
         except Exception as exception:
-            Notifier.error(f"Failed to save project {self.name}:, {exception}")
+            Notifier.error(f"Failed to save project {self.name}: {exception}")
             return False
 
     @classmethod

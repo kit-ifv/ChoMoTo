@@ -4,6 +4,7 @@ from src.models.configuration.settings import Settings
 from src.models.project.project import Project
 from src.models.project.project_saving import ProjectMapper, ProjectModel
 from src.views.Notifier import Notifier
+from src.models.configuration.version_compatibility import is_compatible
 
 
 class ApplicationState:
@@ -15,15 +16,26 @@ class ApplicationState:
     def load_project(self, path: Path) -> bool:
         """
         This method is used to load a project from the given path.
+        A notification is shown if the project was saved with a different app version.
         :param path: The path were the project is stored.
         :return: Whether the project was loaded successfully.
         """
-        project_config_path = path / "project_data.json"
-        project_model = ProjectModel.model_validate_json(project_config_path.read_text(encoding="utf-8"))
-        project_model.path = path
         try:
+            project_config_path = path / "project_data.json"
+            project_model = ProjectModel.model_validate_json(project_config_path.read_text(encoding="utf-8"))
+            project_model.path = path
+
+            current_version = Settings.get_instance().APP_VERSION
+            project_version = project_model.app_version or "unknown"
+            if not is_compatible(project_version, current_version):
+                Notifier.error(
+                    f"The project was saved with app version {project_version}, "
+                    f"which is not compatible with the current app version {current_version}."
+                )
+                return False
+
             self.loaded_project = ProjectMapper.from_model(project_model)
-        except ValueError as e:
+        except (ValueError, OSError) as e:
             Notifier.error(f"Failed to load the project from the given path: {e}")
             return False
         return True
