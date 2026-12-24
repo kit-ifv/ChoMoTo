@@ -19,6 +19,7 @@ class BetaParameter(ABC):
     """
 
     _FORMULA_SEPARATOR: Final[str] = "*"
+    _TRANSFORMATION_KEY: Final[str] = "transformation"
 
     def __init__(
         self, *, column_name: str, is_shared: bool, specific_alternative: str | None = None, name: str | None = None
@@ -165,3 +166,13 @@ class BetaParameter(ABC):
                     raise ValueError("Box-Cox requires a lambda parameter name")
                 x = f"(({expression}) + 1)"
                 return f"(if (abs({lam}) < 1e-6) log({x}) else ({x} ^ {lam} - 1) / {lam})"
+
+    def _get_transformation_state(self) -> dict[str, str]:
+        """The transformation entry that subclasses add to their state."""
+        return {self._TRANSFORMATION_KEY: self.transformation_type.name}
+
+    def _restore_transformation(self, state: dict[str, Any]) -> None:
+        """Applies a saved transformation. States saved without one stay linear."""
+        type_name = state.get(self._TRANSFORMATION_KEY)
+        if type_name is not None:
+            self.set_transformation(TransformationType[type_name])

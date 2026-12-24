@@ -384,7 +384,6 @@ class InfluenceFactorViewModel(NavigableViewModel):
         for alternative in self._column_data.get_choice_column().alternatives:
             for ep in alternative.beta_parameters:
                 if ep.column_name == p.column_name and ep.name == p.name:
-                    print(alternative.alias.name, ep.column_name, "same object:", ep is p)
                     targets.append(ep)
 
         for target in targets:

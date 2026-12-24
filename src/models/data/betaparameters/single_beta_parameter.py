@@ -71,20 +71,18 @@ class SingleBetaParameter(BetaParameter):
     def get_state(self) -> dict[str, Any]:
         from src.models.data.betaparameters.beta_parameter_manager import BetaParameterManager
 
-        if self._label is not None:
-            if self._label is BetaParameterManager.DEFAULT_LABEL:
-                return {self._LABEL_KEY: None}
-        return {self._LABEL_KEY: self.label}
+        label = None if self._label is BetaParameterManager.DEFAULT_LABEL else self._label
+        return {self._LABEL_KEY: label, **self._get_transformation_state()}
 
     @classmethod
     def from_state(
-        cls,
-        *,
-        column_name: str,
-        is_shared: bool,
-        specific_alternative: str | None,
-        state: dict[str, Any],
-        name: str | None = None,
+            cls,
+            *,
+            column_name: str,
+            is_shared: bool,
+            specific_alternative: str | None,
+            state: dict[str, Any],
+            name: str | None = None,
     ) -> BetaParameter:
         from src.models.data.betaparameters.beta_parameter_manager import BetaParameterManager
 
@@ -92,9 +90,12 @@ class SingleBetaParameter(BetaParameter):
             label = BetaParameterManager.DEFAULT_LABEL
         else:
             label = Label.model_validate(state[SingleBetaParameter._LABEL_KEY])
-        return SingleBetaParameter(
+
+        parameter = SingleBetaParameter(
             column_name=column_name,
             is_shared=is_shared,
             specific_alternative=specific_alternative,
             label=label,
         )
+        parameter._restore_transformation(state)
+        return parameter
