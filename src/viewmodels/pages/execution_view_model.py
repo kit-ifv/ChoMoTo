@@ -93,7 +93,10 @@ class ExecutionViewModel(NavigableViewModel):
         self.start_time = time.time()
         self.end_time = None
         self.is_running = True
-
+        
+        if self._current_project is None:
+            return
+        
         self._model_calculator = self._current_project.model_calculator
         self._model_communicator.application_state.save_project()
         self._current_project.update_history_log()
@@ -117,7 +120,7 @@ class ExecutionViewModel(NavigableViewModel):
     def on_adjust_parameters(self):
         """This method navigates the user to the influence factor page to adjust the parameters."""
         self._navigation_manager.to_page(self._INFLUENCE_FACTOR_PAGE_INDEX)
-        self._current_project.latest_model.model_result is not None
+        var = self._current_project.latest_model.model_result is not None
 
     @property
     def formatted_time(self) -> str:

@@ -4,6 +4,7 @@ from pathlib import Path
 
 from jinja2 import Template
 
+from src.models.automation.transformation_type import TransformationType
 from src.models.data.alternative import Alternative
 from src.models.data.betaparameters.beta_parameter_manager import BetaParameterManager
 from src.models.data.column.column import Column
@@ -176,6 +177,14 @@ class RScriptBuilder(ScriptBuilder):
         for item in choice_model.interaction_transformations or []:
             if item.get("in_likelihood"):
                 extra_beta_parameters.update(item.get("extra_params") or {})
+
+        for alt in alternatives:
+            for beta in alt.beta_parameters:
+                if beta.transformation_type == TransformationType.BOXCOX:
+                    name = beta.transformation_parameter
+                    if name is None:
+                        raise ValueError(f"Box-Cox-Parameter ohne Lambda-Name: {beta}")
+                    extra_beta_parameters.setdefault(name, 1.0)
 
         nest_structure: NestStructure | None = choice_model.nest_structure
         nesting_context = self._build_nesting_context(
