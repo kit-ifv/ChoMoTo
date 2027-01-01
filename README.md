@@ -120,6 +120,7 @@ The goal is to simplify the modeling workflow, reduce coding errors, and make ad
 
 ### Model Configuration
 - **Flexible parameter configuration:** Quickly adjust model parameters through an intuitive interface.
+- **Parameter transformation:** Apply logarithmic and BoxCox parameter transformations with one click.
 - **Interaction effects:** Define interaction effects based on domain knowledge and modeling assumptions.
 - **Complex nest structures:** Build and customize nested model structures using a user-friendly drag-and-drop graph editor.
 - **Automated optimization:** Automatically search for optimal parameter configurations for your dataset.
@@ -179,7 +180,9 @@ Choose a reference value for each categorical influence factor. The **"Easy Sele
 
 ### Step 7: Influence Factors
 
-This step is the core of script creation. Here you choose which influence factors to include in the result script. You can switch between the label view (where all factors within a label are grouped together) and the basic view. To assign an influence factor to an alternative, click the checkbox between them.
+This step is the core of the script creation process. Here, you can select which influence factors should be included in the resulting script. You can switch between **Label View**, where all factors belonging to the same label are grouped together, and **Basic View**. To assign an influence factor to an alternative, simply click the checkbox at the intersection of the corresponding factor and alternative.
+
+Once selected, the parameter will appear in the list below. There, you can apply transformations to it, such as Logarithmic or Box-Cox.
 
 ### Step 8: Interaction Effects
 
