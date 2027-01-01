@@ -20,7 +20,7 @@ from src.views.Notifier import Notifier
 
 
 class Project:
-    _TEMPLATE_PATH = "src/models/model_computation/templates/template_all_types.R.j2"
+    _TEMPLATE_PATH = "models/model_computation/templates/template_all_types.R.j2"
 
     def __init__(
         self,
