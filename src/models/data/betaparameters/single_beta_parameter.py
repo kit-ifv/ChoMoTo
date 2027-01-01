@@ -46,7 +46,7 @@ class SingleBetaParameter(BetaParameter):
             return self._BETA_PARAMETER_PREFIX + self.column_name + self._NAME_SEPARATOR + alternative.alias.save_name
 
     def generate_formula(self, alternative: Alternative) -> str:
-        expression = self.transform_expression(self.column_name)
+        expression = self.transform_expression(self.base_column_name)
         return f"{self.generate_name(alternative)}*{expression}"
 
     def generate_interaction_name_part(self) -> str:
@@ -55,7 +55,7 @@ class SingleBetaParameter(BetaParameter):
 
     def generate_interaction_formula_part(self) -> str:
         """Formula fragment used when this parameter is part of an interaction effect."""
-        return self.transform_expression(self.column_name)
+        return self.transform_expression(self.base_column_name)
 
     @property
     def label(self) -> Label | None:

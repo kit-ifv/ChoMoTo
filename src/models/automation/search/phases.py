@@ -69,18 +69,14 @@ class SingleParameterPhase:
         *,
         build_model: Callable[[Any, str], Any],
         activate_parameter: Callable[[Any, Any], None],
-        transformation_entry: Callable[[Any], Optional[dict]],
         logger: Optional[logging.Logger] = None,
     ) -> None:
         """
         :param build_model: ``(previous_model, name) -> new model``.
         :param activate_parameter: ``(parameter, model) -> None``, activates the parameter on all alternatives.
-        :param transformation_entry: ``parameter -> entry for model.interaction_transformations`` or None for a
-            linear parameter.
         """
         self._build_model = build_model
         self._activate_parameter = activate_parameter
-        self._transformation_entry = transformation_entry
         self._logger = logger or logging.getLogger(__name__)
 
     def model_base_name(self, base_name: str) -> str:
@@ -97,12 +93,6 @@ class SingleParameterPhase:
             model = self._build_model(current_model, NAME_FORMAT % (base_name, iteration, len(candidates) + 1))
             # the tested parameter is stored in the description to be retrieved after the parallel execution
             model.description = describe_parameter(parameter)
-
-            transformations = list(current_model.interaction_transformations or [])
-            entry = self._transformation_entry(parameter)
-            if entry is not None and entry not in transformations:
-                transformations.append(entry)
-            model.interaction_transformations = transformations
 
             self._activate_parameter(parameter, model)
             candidates.append(Candidate(parameter, model))

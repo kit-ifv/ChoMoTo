@@ -36,3 +36,6 @@ Thumbs.db
 /tests/unit/models/model_computation/simulation_directories/runner/MNL_KA_Uebung_V1/output
 /tests/unit/models/model_computation/simulation_directories/builder/MNL_KA_Uebung_V1/MNL_KA_Uebung_V1.R
 /src/models/configuration/settings.json
+
+# Local notes
+PROJECT_NOTES.md

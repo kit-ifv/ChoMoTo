@@ -36,14 +36,28 @@ class BetaParameter(ABC):
         self._specific_alternative = specific_alternative
         self.name = name
         self.transformation_type = TransformationType.LINEAR
-        self.transformation_parameter: str | None = None
 
     def set_transformation(self, transformation_type: TransformationType) -> None:
         self.transformation_type = transformation_type
-        self.transformation_parameter = (
-            f"lambda_boxcox_{self.column_name}"
-            if transformation_type is TransformationType.BOXCOX else None
-        )
+
+    @property
+    def base_column_name(self) -> str:
+        """
+        The survey column the transformation is applied to. The automation names transformed parameters after an
+        alias of the column (e.g. ``boxcox_income``), parameters transformed by the user keep the plain column name.
+        """
+        return self.transformation_type.extract_base_func(self.column_name)
+
+    @property
+    def transformation_parameter(self) -> str | None:
+        """
+        The name of the additionally estimated parameter of the transformation (e.g. the Box-Cox lambda) or None.
+        It is derived from the transformation type, so it can never be missing for a transformation that needs one.
+        """
+        param_func = self.transformation_type.param_func
+        if not self.transformation_type.requires_params or param_func is None:
+            return None
+        return param_func(self.base_column_name)
 
     @abstractmethod
     def generate_name(self, alternative: "Alternative") -> str:
@@ -144,7 +158,7 @@ class BetaParameter(ABC):
 
     def generate_interaction_formula_part(self) -> str:
         """Formula fragment used when this parameter is part of an interaction effect."""
-        return self.transform_expression(self.column_name)
+        return self.transform_expression(self.base_column_name)
 
     def __eq__(self, o: object) -> bool:
         if isinstance(o, BetaParameter):
@@ -162,8 +176,6 @@ class BetaParameter(ABC):
                 return f"log(({expression}) + 1)"
             case TransformationType.BOXCOX:
                 lam = self.transformation_parameter
-                if not lam:
-                    raise ValueError("Box-Cox requires a lambda parameter name")
                 x = f"(({expression}) + 1)"
                 return f"(if (abs({lam}) < 1e-6) log({x}) else ({x} ^ {lam} - 1) / {lam})"
 
